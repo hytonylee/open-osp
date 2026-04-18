@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Check in — {{ clinic_name }}</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    main { max-width: 28rem; margin: 0 auto; padding: 2rem 1.25rem; }
+    h1 { font-size: 1.5rem; font-weight: 600; margin: 0 0 0.5rem; }
+    p.lead { color: var(--muted); margin: 0 0 1.5rem; font-size: 0.95rem; line-height: 1.5; }
+    .card { background: var(--card); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 24px rgba(0,0,0,.35); }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.35rem; }
+    input, textarea { width: 100%; padding: 0.65rem 0.75rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: var(--text); font-size: 1rem; margin-bottom: 1rem; }
+    textarea { min-height: 4rem; resize: vertical; }
+    button { width: 100%; padding: 0.85rem; border: none; border-radius: 8px; background: var(--accent); color: #0f172a; font-weight: 600; font-size: 1rem; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .warn { background: #422006; color: #fed7aa; padding: 0.75rem; border-radius: 8px; font-size: 0.9rem; margin-bottom: 1rem; }
+    .ok { background: #052e16; color: #86efac; padding: 1rem; border-radius: 8px; margin-top: 1rem; display: none; }
+    .ok.show { display: block; }
+    footer { margin-top: 2rem; text-align: center; font-size: 0.8rem; color: var(--muted); }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>{{ clinic_name }}</h1>
+    <p class="lead">Check in for today&rsquo;s walk-in visit. If you are having a medical emergency, tell reception or call 911.</p>
+    <div class="warn">This form is for non-urgent walk-in visits only.</div>
+    <div class="card">
+      <form id="form">
+        <label for="patient_name">Name</label>
+        <input id="patient_name" name="patient_name" required autocomplete="name" maxlength="255" />
+        <label for="reason">Reason for visit (optional)</label>
+        <textarea id="reason" name="reason" maxlength="500" placeholder="Brief description"></textarea>
+        <button type="submit" id="btn">Check in</button>
+      </form>
+      <div id="msg" class="ok" role="status"></div>
+    </div>
+    <footer><a href="{{ url_prefix }}/staff/login">Staff</a></footer>
+  </main>
+  <script>
+    const form = document.getElementById('form');
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('btn');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      msg.classList.remove('show');
+      const body = {
+        patient_name: document.getElementById('patient_name').value.trim(),
+        reason: document.getElementById('reason').value.trim(),
+      };
+      try {
+        const r = await fetch('{{ url_prefix }}/api/check-in', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.detail || 'Check-in failed');
+        msg.textContent = data.message + ' Queue position (approx.): ' + data.position + '.';
+        msg.classList.add('show');
+        form.reset();
+      } catch (err) {
+        msg.textContent = err.message || 'Something went wrong.';
+        msg.classList.add('show');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

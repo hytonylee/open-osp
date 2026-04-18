@@ -70,6 +70,28 @@ services:
             cpus: '2'
             memory: 4G
 
+    queue:
+      restart: 'unless-stopped'
+      image: openosp/queue:latest
+      build: docker/queue
+      volumes:
+        - ./volumes/queue:/data
+      networks:
+        - back-tier
+      env_file:
+        - local.env
+      environment:
+        TZ: America/Vancouver
+        QUEUE_DATA_DIR: /data
+      ports:
+        - '9321:8000'
+      healthcheck:
+        test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+        interval: 30s
+        timeout: 5s
+        retries: 3
+        start_period: 10s
+
     faxws:
       restart: 'always'
       image: openosp/faxws:latest

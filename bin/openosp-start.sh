@@ -14,5 +14,7 @@ sleep 5
 
 $dc up -d oscar
 
+$dc up -d queue
+
 $dc up -d expedius
 

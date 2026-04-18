@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Staff login — Queue</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; }
+    .box { background: #1e293b; padding: 2rem; border-radius: 12px; width: 100%; max-width: 22rem; }
+    label { display: block; margin-bottom: 0.35rem; color: #94a3b8; font-size: 0.9rem; }
+    input { width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; margin-bottom: 1rem; }
+    button { width: 100%; padding: 0.75rem; border: none; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: 600; cursor: pointer; }
+    .err { color: #fca5a5; font-size: 0.9rem; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1 style="margin-top:0;font-size:1.25rem;">Queue — staff</h1>
+    {% if error %}
+    <p class="err">Invalid password.</p>
+    {% endif %}
+    <form method="post" action="{{ url_prefix }}/staff/login">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required autocomplete="current-password" />
+      <button type="submit">Sign in</button>
+    </form>
+    <p style="margin-top:1rem;font-size:0.85rem;"><a href="{{ url_prefix }}/" style="color:#38bdf8;">Patient check-in</a></p>
+  </div>
+</body>
+</html>

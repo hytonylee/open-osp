@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Staff queue disabled</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 2rem; max-width: 36rem; margin: 0 auto; }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <h1>Staff queue not configured</h1>
+  <p>{{ reason }}</p>
+  <p>Set <code>QUEUE_STAFF_PASSWORD</code> (and <code>QUEUE_SESSION_SECRET</code>) in your environment, then restart the queue container.</p>
+  <p><a href="{{ url_prefix }}/">Patient check-in</a></p>
+</body>
+</html>
